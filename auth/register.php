@@ -1,124 +1,114 @@
+<?php
+include '../config/koneksi.php';
+
+if(isset($_POST['register'])){
+
+$nama = $_POST['nama'];
+$username = $_POST['username'];
+$password = md5($_POST['password']);
+
+$cek = mysqli_num_rows(mysqli_query($conn,
+"SELECT * FROM users WHERE username='$username'"));
+
+if($cek > 0){
+
+echo "
+<script>
+alert('Username sudah digunakan');
+</script>
+";
+
+}else{
+
+mysqli_query($conn,"
+INSERT INTO users(nama,username,password)
+VALUES('$nama','$username','$password')
+");
+
+echo "
+<script>
+alert('Register berhasil');
+window.location='login.php';
+</script>
+";
+
+}
+}
+?>
+
 <!DOCTYPE html>
-<html lang="id">
+<html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Register - Farm App</title>
+<title>Register</title>
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
 
 <style>
-body {
-  font-family: 'Inter', sans-serif;
-  background: linear-gradient(135deg, #198754, #20c997);
-  height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+body{
+background: linear-gradient(135deg,#198754,#20c997);
+height:100vh;
 }
 
-/* CARD */
-.register-card {
-  width: 100%;
-  max-width: 420px;
-  border-radius: 15px;
-  padding: 30px;
-  background: white;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-}
-
-/* INPUT */
-.form-control {
-  border-radius: 10px;
-  padding: 10px;
-}
-
-/* BUTTON */
-.btn-success {
-  border-radius: 10px;
-  padding: 10px;
-}
-
-/* ICON */
-.input-group-text {
-  border-radius: 10px 0 0 10px;
-}
-
-/* ANIMATION */
-.register-card {
-  animation: fadeIn 0.6s ease;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+.card{
+border:none;
+border-radius:20px;
 }
 </style>
 
 </head>
-
 <body>
 
-<div class="register-card">
+<div class="container h-100">
 
-<h3 class="text-center fw-bold text-success mb-4">
-🐔 Farm App
+<div class="row h-100 justify-content-center align-items-center">
+
+<div class="col-md-4">
+
+<div class="card shadow p-4">
+
+<h3 class="text-center mb-4">
+📝 Register
 </h3>
 
-<form method="POST" action="proses_register.php">
+<form method="POST">
 
-<!-- NAMA -->
 <div class="mb-3">
-<div class="input-group">
-<span class="input-group-text"><i class="bi bi-person"></i></span>
-<input name="nama" class="form-control" placeholder="Nama Lengkap" required>
-</div>
+<label>Nama</label>
+<input type="text" name="nama"
+class="form-control" required>
 </div>
 
-<!-- USERNAME -->
 <div class="mb-3">
-<div class="input-group">
-<span class="input-group-text"><i class="bi bi-person-badge"></i></span>
-<input name="username" class="form-control" placeholder="Username" required>
-</div>
-</div>
-
-<!-- PASSWORD -->
-<div class="mb-2">
-<div class="input-group">
-<span class="input-group-text"><i class="bi bi-lock"></i></span>
-<input type="password" name="password" class="form-control" placeholder="Password" required>
-</div>
+<label>Username</label>
+<input type="text" name="username"
+class="form-control" required>
 </div>
 
-<!-- SHOW PASSWORD -->
-<div class="form-check mb-3">
-<input type="checkbox" onclick="showPass()"> Tampilkan Password
+<div class="mb-3">
+<label>Password</label>
+<input type="password" name="password"
+class="form-control" required>
 </div>
 
-<!-- BUTTON -->
-<button class="btn btn-success w-100">
-<i class="bi bi-person-plus"></i> Daftar
+<button name="register"
+class="btn btn-success w-100">
+Register
 </button>
+
+<a href="login.php"
+class="btn btn-outline-success w-100 mt-2">
+Login
+</a>
 
 </form>
 
-<!-- LOGIN LINK -->
-<p class="text-center mt-3">
-Sudah punya akun? 
-<a href="login.php" class="text-success fw-bold">Login</a>
-</p>
+</div>
 
 </div>
 
-<script>
-function showPass(){
-  let x = document.querySelector('input[name="password"]');
-  x.type = x.type === "password" ? "text" : "password";
-}
-</script>
+</div>
+
+</div>
 
 </body>
 </html>

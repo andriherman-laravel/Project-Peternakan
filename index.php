@@ -1,220 +1,244 @@
 <?php
-session_start();
-
-// ================= AI FUNCTION =================
-function analisaKandang($ayam, $produksi, $pakan, $mati){
-
-    if($ayam == 0) return null;
-
-    $produktivitas = ($produksi / $ayam) * 100;
-    $mortalitas = ($mati / $ayam) * 100;
-    $efisiensi = $produksi > 0 ? ($pakan / $produksi) : 0;
-
-    $status = "SEHAT";
-    $catatan = [];
-
-    if($produktivitas < 75){
-        $status = "BERMASALAH";
-        $catatan[] = "Produksi rendah";
-    }
-
-    if($mortalitas > 5){
-        $status = "BAHAYA";
-        $catatan[] = "Kematian tinggi";
-    }
-
-    if($efisiensi > 0.2){
-        $status = "BERMASALAH";
-        $catatan[] = "Pakan boros";
-    }
-
-    return [
-        "status" => $status,
-        "produktivitas" => round($produktivitas,2),
-        "mortalitas" => round($mortalitas,2),
-        "efisiensi" => round($efisiensi,2),
-        "catatan" => implode(", ", $catatan)
-    ];
-}
-
-// ================= SIMULASI DATA =================
-$ai = analisaKandang(1000, 650, 200, 80);
-
-// ================= FORM CEK =================
-$hasil = null;
-$warna = "success";
-
-if(isset($_POST['cek'])){
-    $hasil = analisaKandang(
-        $_POST['ayam'],
-        $_POST['produksi'],
-        $_POST['pakan'],
-        $_POST['mati']
-    );
-
-    if($hasil){
-        if($hasil['status'] == "BERMASALAH") $warna = "warning";
-        if($hasil['status'] == "BAHAYA") $warna = "danger";
-    }
-}
+// SMART FARM SAAS PREMIUM LANDING
 ?>
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Farm Management System</title>
+<title>Smart Farm AI SaaS</title>
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<!-- AOS -->
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+<!-- GSAP -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
 
 <style>
-body { font-family: 'Inter', sans-serif; overflow-x: hidden; }
-.hero {
-  height: 100vh;
-  display: flex;
-  align-items: center;
-  background: linear-gradient(135deg, #198754, #20c997);
-  color: white;
+:root{
+    --bg:#f6f7fb;
+    --card:#ffffff;
+    --text:#222;
+    --primary:#1abc9c;
 }
-.section { padding: 80px 0; }
-.feature-card { border-radius: 15px; transition: 0.3s; }
-.feature-card:hover { transform: translateY(-10px); }
-.fade-up { opacity:0; transform:translateY(40px); transition:0.8s; }
-.fade-up.show { opacity:1; transform:translateY(0); }
-footer { background:#198754; color:white; }
-</style>
 
+/* DARK MODE */
+body.dark{
+    --bg:#0f172a;
+    --card:#1e293b;
+    --text:#f1f5f9;
+}
+
+body{
+    margin:0;
+    font-family:Segoe UI;
+    background:var(--bg);
+    color:var(--text);
+    transition:0.3s;
+}
+
+/* NAV */
+.nav{
+    display:flex;
+    justify-content:space-between;
+    padding:20px 60px;
+    background:var(--card);
+    position:sticky;
+    top:0;
+}
+
+.nav h2{
+    color:var(--primary);
+}
+
+.nav a{
+    margin-left:15px;
+    text-decoration:none;
+    color:var(--text);
+}
+
+.btn{
+    background:var(--primary);
+    color:white;
+    padding:10px 15px;
+    border-radius:8px;
+}
+
+/* HERO */
+.hero{
+    text-align:center;
+    padding:100px 20px;
+}
+
+.hero h1{
+    font-size:48px;
+}
+
+.hero p{
+    opacity:0.8;
+    margin-top:10px;
+}
+
+.hero .cta{
+    margin-top:20px;
+    display:inline-block;
+    background:var(--primary);
+    color:white;
+    padding:12px 20px;
+    border-radius:10px;
+    text-decoration:none;
+}
+
+/* GRID */
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:20px;
+    padding:50px;
+}
+
+.card{
+    background:var(--card);
+    padding:20px;
+    border-radius:15px;
+    box-shadow:0 5px 20px rgba(0,0,0,0.05);
+}
+
+/* AI */
+.ai{
+    margin:30px;
+    background:var(--card);
+    padding:30px;
+    border-radius:15px;
+}
+
+input{
+    padding:10px;
+    margin:5px;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+button{
+    padding:10px 15px;
+    background:var(--primary);
+    border:none;
+    color:white;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.result{
+    margin-top:15px;
+    padding:15px;
+    border-left:4px solid var(--primary);
+}
+
+/* TOGGLE */
+.toggle{
+    cursor:pointer;
+    padding:8px 12px;
+    border-radius:8px;
+    background:#eee;
+}
+</style>
 </head>
 
 <body>
 
-<!-- NAVBAR -->
-<nav class="navbar navbar-expand-lg bg-white shadow-sm fixed-top">
-<div class="container">
-<a class="navbar-brand fw-bold text-success">🐔 Farm App</a>
-<div class="ms-auto">
-<a href="#cek" class="btn btn-success">Cek Kandang</a>
-</div>
-</div>
-</nav>
-<nav class="navbar navbar-expand-lg bg-white shadow-sm fixed-top">
-<div class="container">
-<a class="navbar-brand fw-bold text-success">🐔 Farm App</a>
-
-<div class="ms-auto">
-<a href="#cek" class="btn btn-success me-2">Cek Kandang</a>
-
-<!-- TAMBAHKAN INI -->
-<a href="auth/login.php" class="btn btn-outline-success">Login</a>
+<!-- NAV -->
+<div class="nav">
+    <h2>SmartFarm AI</h2>
+    <div>
+        <a href="#fitur">Fitur</a>
+        <a href="#ai">AI</a>
+        <a href="auth/login.php" class="btn">Login</a>
+        <span class="toggle" onclick="toggleDark()">🌙</span>
+    </div>
 </div>
 
-</div>
-</nav>
 <!-- HERO -->
-<section class="hero text-center">
-<div class="container">
-<h1 class="fade-up">Pantau Profit dan Produksi Kandang Setiap Hari</h1>
-<p class="mt-3 fade-up">Aplikasi untuk kelola telur, pakan, dan moralitas dalam satu dashboard sederhana</p>
-<a href="#cek" class="btn btn-light mt-4 fade-up">Coba AI Sekarang</a>
-</div>
-</section>
-
-<!-- FITUR -->
-<section class="section bg-light text-center">
-<div class="container">
-<h2 class="fw-bold mb-5">Fitur Utama</h2>
-
-<div class="row g-4">
-<div class="col-md-4">
-<div class="card p-4 shadow-sm feature-card">
-<h5>Profit Harian Otomatis</h5>
-</div>
+<div class="hero">
+    <h1 id="title">Smart Farm AI System</h1>
+    <p>Monitoring & analisis peternakan otomatis dengan AI modern</p>
+    <a href="auth/login.php" class="cta">Mulai Sekarang</a>
 </div>
 
-<div class="col-md-4">
-<div class="card p-4 shadow-sm feature-card">
-<h5>Deteksi Masalah Cepat</h5>
-</div>
-</div>
+<!-- FEATURES -->
+<div class="grid" id="fitur">
+    <div class="card" data-aos="fade-up">
+        <h3>📊 Monitoring Real-time</h3>
+        <p>Data produksi otomatis</p>
+    </div>
 
-<div class="col-md-4">
-<div class="card p-4 shadow-sm feature-card">
-<h5>Efisiensi Pakan</h5>
-</div>
-</div>
-</div>
+    <div class="card" data-aos="fade-up" data-aos-delay="100">
+        <h3>🤖 AI Analisis</h3>
+        <p>Hitung mortalitas & HDP otomatis</p>
+    </div>
 
-</div>
-</section>
-
-<!-- CEK KANDANG -->
-<section id="cek" class="section">
-<div class="container">
-
-<h2 class="text-center mb-5">🔍 Cek AI Kandang</h2>
-
-<div class="row">
-
-<!-- FORM -->
-<div class="col-md-6">
-<div class="card p-4 shadow">
-
-<form method="POST">
-<input type="number" name="ayam" class="form-control mb-3" placeholder="Jumlah Ayam" required>
-<input type="number" name="produksi" class="form-control mb-3" placeholder="Produksi Telur" required>
-<input type="number" name="pakan" class="form-control mb-3" placeholder="Pakan (kg)" required>
-<input type="number" name="mati" class="form-control mb-3" placeholder="Kematian" required>
-
-<button name="cek" class="btn btn-success w-100">Analisa Sekarang</button>
-</form>
-
-</div>
+    <div class="card" data-aos="fade-up" data-aos-delay="200">
+        <h3>⚠️ Alert System</h3>
+        <p>Notifikasi kondisi kandang</p>
+    </div>
 </div>
 
-<!-- HASIL -->
-<div class="col-md-6">
-<?php if($hasil): ?>
-<div class="card p-4 shadow border-<?php echo $warna; ?>">
+<!-- AI -->
+<div class="ai" id="ai" data-aos="zoom-in">
+    <h2>AI Kalkulator Peternakan</h2>
 
-<h4 class="text-<?php echo $warna; ?>">
-Status: <?php echo $hasil['status']; ?>
-</h4>
+    <form method="POST">
+        <input type="number" name="populasi" placeholder="Populasi">
+        <input type="number" name="mati" placeholder="Mati">
+        <input type="number" name="telur" placeholder="Telur">
+        <button name="hitung">Hitung</button>
+    </form>
 
-<hr>
+<?php
+if(isset($_POST['hitung'])){
 
-<p>Produktivitas: <?php echo $hasil['produktivitas']; ?>%</p>
-<p>Mortalitas: <?php echo $hasil['mortalitas']; ?>%</p>
-<p>Efisiensi: <?php echo $hasil['efisiensi']; ?></p>
+    $pop = $_POST['populasi'];
+    $mati = $_POST['mati'];
+    $telur = $_POST['telur'];
 
-<p class="text-muted mt-3"><?php echo $hasil['catatan']; ?></p>
+    if($pop > 0){
 
-</div>
-<?php endif; ?>
-</div>
+        $mortalitas = ($mati/$pop)*100;
+        $hdp = ($telur/$pop)*100;
 
-</div>
-</div>
-</section>
+        if($mortalitas < 3 && $hdp > 75){
+            $status = "🟢 SANGAT BAIK";
+        }elseif($mortalitas < 5){
+            $status = "🟡 NORMAL";
+        }else{
+            $status = "🔴 BURUK";
+        }
 
-<!-- FOOTER -->
-<footer class="text-center py-4">
-<p>© 2026 Farm App</p>
-</footer>
-
-<script>
-const elements = document.querySelectorAll('.fade-up');
-function showOnScroll(){
-  elements.forEach(el => {
-    if(el.getBoundingClientRect().top < window.innerHeight - 50){
-      el.classList.add('show');
+        echo "<div class='result'>";
+        echo "Mortalitas: <b>".round($mortalitas,2)."%</b><br>";
+        echo "HDP: <b>".round($hdp,2)."%</b><br>";
+        echo "Status: <b>$status</b>";
+        echo "</div>";
     }
-  });
 }
-window.addEventListener('scroll', showOnScroll);
-window.onload = showOnScroll;
+?>
+
+</div>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+AOS.init();
+
+// GSAP HERO ANIMATION
+gsap.from("#title", {
+    duration:1,
+    y:50,
+    opacity:0,
+    ease:"power3.out"
+});
+
+// DARK MODE
+function toggleDark(){
+    document.body.classList.toggle("dark");
+}
 </script>
 
 </body>

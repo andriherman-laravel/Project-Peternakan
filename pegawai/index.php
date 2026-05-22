@@ -1,168 +1,262 @@
-<?php include '../config/koneksi.php'; ?>
-
 <?php
-// SIMPAN / UPDATE
+include '../config/koneksi.php';
+
+/*
+========================================
+PROSES TAMBAH DATA
+========================================
+*/
+
 if(isset($_POST['simpan'])){
-  if($_POST['id'] == ''){
-    mysqli_query($conn,"INSERT INTO pegawai VALUES('','$_POST[nama]','$_POST[departemen]','$_POST[posisi]')");
-  } else {
-    mysqli_query($conn,"UPDATE pegawai SET 
-      nama='$_POST[nama]',
-      departemen='$_POST[departemen]',
-      posisi='$_POST[posisi]'
-      WHERE id='$_POST[id]'");
-  }
+
+    $nama     = mysqli_real_escape_string($conn, $_POST['nama']);
+    $jabatan  = mysqli_real_escape_string($conn, $_POST['jabatan']);
+    $no_hp    = mysqli_real_escape_string($conn, $_POST['no_hp']);
+    $alamat   = mysqli_real_escape_string($conn, $_POST['alamat']);
+
+    $insert = mysqli_query($conn,"INSERT INTO pegawai 
+    (nama,jabatan,no_hp,alamat)
+    VALUES
+    ('$nama','$jabatan','$no_hp','$alamat')");
+
+    if($insert){
+        echo "<script>
+                alert('Data pegawai berhasil ditambahkan');
+                window.location='pegawai.php';
+              </script>";
+    }else{
+        echo "<script>
+                alert('Gagal menambahkan data');
+              </script>";
+    }
 }
 
-// HAPUS
+/*
+========================================
+PROSES HAPUS
+========================================
+*/
+
 if(isset($_GET['hapus'])){
-  mysqli_query($conn,"DELETE FROM pegawai WHERE id='$_GET[id]'");
+
+    $id = $_GET['hapus'];
+
+    mysqli_query($conn,"DELETE FROM pegawai WHERE idPrimary='$id'");
+
+    echo "<script>
+            alert('Data berhasil dihapus');
+            window.location='pegawai.php';
+          </script>";
 }
 
-// EDIT (AMBIL DATA)
-$edit = ['id'=>'','nama'=>'','departemen'=>'','posisi'=>''];
+/*
+========================================
+PROSES EDIT
+========================================
+*/
 
-if(isset($_GET['edit'])){
-  $e = mysqli_fetch_assoc(mysqli_query($conn,"SELECT * FROM pegawai WHERE id='$_GET[id]'"));
-  $edit = $e;
+if(isset($_POST['update'])){
+
+    $id       = $_POST['idPrimary'];
+    $nama     = mysqli_real_escape_string($conn, $_POST['nama']);
+    $jabatan  = mysqli_real_escape_string($conn, $_POST['jabatan']);
+    $no_hp    = mysqli_real_escape_string($conn, $_POST['no_hp']);
+    $alamat   = mysqli_real_escape_string($conn, $_POST['alamat']);
+
+    $update = mysqli_query($conn,"UPDATE pegawai SET
+        nama='$nama',
+        jabatan='$jabatan',
+        no_hp='$no_hp',
+        alamat='$alamat'
+        WHERE idPrimary='$id'
+    ");
+
+    if($update){
+        echo "<script>
+                alert('Data berhasil diupdate');
+                window.location='pegawai.php';
+              </script>";
+    }else{
+        echo "<script>
+                alert('Gagal update data');
+              </script>";
+    }
 }
+
 ?>
 
 <!DOCTYPE html>
-<html lang="id">
+<html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Data Pegawai</title>
+    <title>Data Pegawai</title>
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
 
-<style>
-body {
-  background: #f4f6f9;
-}
+        body{
+            font-family: Arial;
+            background:#f5f5f5;
+            padding:20px;
+        }
 
-/* CARD */
-.card {
-  border-radius: 15px;
-  border: none;
-}
+        .container{
+            background:white;
+            padding:20px;
+            border-radius:10px;
+        }
 
-/* BUTTON */
-.btn {
-  border-radius: 10px;
-}
+        input, textarea{
+            width:100%;
+            padding:10px;
+            margin-top:5px;
+            margin-bottom:15px;
+        }
 
-/* TABLE */
-.table {
-  border-radius: 10px;
-  overflow: hidden;
-}
-</style>
+        button{
+            padding:10px 20px;
+            background:#007bff;
+            color:white;
+            border:none;
+            border-radius:5px;
+            cursor:pointer;
+        }
+
+        table{
+            width:100%;
+            border-collapse: collapse;
+            margin-top:20px;
+        }
+
+        table th, table td{
+            border:1px solid #ddd;
+            padding:10px;
+        }
+
+        table th{
+            background:#007bff;
+            color:white;
+        }
+
+        .btn-edit{
+            background:orange;
+            color:white;
+            padding:5px 10px;
+            text-decoration:none;
+            border-radius:5px;
+        }
+
+        .btn-hapus{
+            background:red;
+            color:white;
+            padding:5px 10px;
+            text-decoration:none;
+            border-radius:5px;
+        }
+
+    </style>
 
 </head>
 <body>
 
-<div class="container mt-5">
+<div class="container">
 
-<!-- HEADER + BACK -->
-<div class="d-flex justify-content-between align-items-center mb-4">
-  <a href="../dashboard/" class="btn btn-outline-primary">
-    <i class="bi bi-arrow-left"></i> Back
-  </a>
+    <h2>Data Pegawai</h2>
 
-  <h3 class="m-0">👨‍💼 Data Pegawai</h3>
+    <?php
 
-  <div></div>
-</div>
+    $edit = false;
 
-<!-- FORM -->
-<div class="card p-4 shadow-sm mb-4">
-<form method="POST">
+    if(isset($_GET['edit'])){
 
-<input type="hidden" name="id" value="<?= $edit['id'] ?>">
+        $edit = true;
 
-<div class="row g-3">
+        $idEdit = $_GET['edit'];
 
-<div class="col-md-4">
-<input name="nama" class="form-control" placeholder="Nama" value="<?= $edit['nama'] ?>" required>
-</div>
+        $dataEdit = mysqli_fetch_assoc(mysqli_query($conn,"SELECT * FROM pegawai WHERE idPrimary='$idEdit'"));
+    }
 
-<div class="col-md-4">
-<input name="departemen" class="form-control" placeholder="Departemen" value="<?= $edit['departemen'] ?>" required>
-</div>
+    ?>
 
-<div class="col-md-4">
-<input name="posisi" class="form-control" placeholder="Posisi" value="<?= $edit['posisi'] ?>" required>
-</div>
+    <form method="POST">
 
-</div>
+        <input type="hidden" name="idPrimary"
+        value="<?= $edit ? $dataEdit['idPrimary'] : '' ?>">
 
-<div class="mt-3 d-flex gap-2">
+        <label>Nama</label>
+        <input type="text" name="nama" required
+        value="<?= $edit ? $dataEdit['nama'] : '' ?>">
 
-<button name="simpan" class="btn btn-success">
-<i class="bi bi-save"></i> <?= $edit['id'] ? 'Update' : 'Simpan' ?>
-</button>
+        <label>Jabatan</label>
+        <input type="text" name="jabatan"
+        value="<?= $edit ? $dataEdit['jabatan'] : '' ?>">
 
-<a href="index.php" class="btn btn-secondary">
-<i class="bi bi-x-circle"></i> Batal
-</a>
+        <label>No HP</label>
+        <input type="text" name="no_hp"
+        value="<?= $edit ? $dataEdit['no_hp'] : '' ?>">
 
-</div>
+        <label>Alamat</label>
+        <textarea name="alamat"><?= $edit ? $dataEdit['alamat'] : '' ?></textarea>
 
-</form>
-</div>
+        <?php if($edit){ ?>
 
-<!-- TABLE -->
-<div class="card p-3 shadow-sm">
-<table class="table table-striped table-hover">
+            <button type="submit" name="update">Update Data</button>
 
-<thead class="table-success">
-<tr>
-<th>No</th>
-<th>Nama</th>
-<th>Departemen</th>
-<th>Posisi</th>
-<th>Aksi</th>
-</tr>
-</thead>
+        <?php }else{ ?>
 
-<tbody>
+            <button type="submit" name="simpan">Simpan Data</button>
 
-<?php
-$no = 1;
-$data = mysqli_query($conn,"SELECT * FROM pegawai");
+        <?php } ?>
 
-while($d = mysqli_fetch_assoc($data)){
-?>
+    </form>
 
-<tr>
-<td><?= $no++ ?></td>
-<td><?= $d['nama'] ?></td>
-<td><?= $d['departemen'] ?></td>
-<td><?= $d['posisi'] ?></td>
+    <table>
 
-<td>
-<a href="?edit&id=<?= $d['id'] ?>" class="btn btn-warning btn-sm">
-<i class="bi bi-pencil"></i>
-</a>
+        <tr>
+            <th>No</th>
+            <th>Nama</th>
+            <th>Jabatan</th>
+            <th>No HP</th>
+            <th>Alamat</th>
+            <th>Aksi</th>
+        </tr>
 
-<a href="?hapus&id=<?= $d['id'] ?>" 
-class="btn btn-danger btn-sm"
-onclick="return confirm('Yakin hapus data?')">
-<i class="bi bi-trash"></i>
-</a>
-</td>
+        <?php
 
-</tr>
+        $no = 1;
 
-<?php } ?>
+        $query = mysqli_query($conn,"SELECT * FROM pegawai ORDER BY idPrimary DESC");
 
-</tbody>
+        while($data = mysqli_fetch_assoc($query)){
 
-</table>
-</div>
+        ?>
+
+        <tr>
+
+            <td><?= $no++ ?></td>
+            <td><?= $data['nama'] ?></td>
+            <td><?= $data['jabatan'] ?></td>
+            <td><?= $data['no_hp'] ?></td>
+            <td><?= $data['alamat'] ?></td>
+
+            <td>
+
+                <a class="btn-edit"
+                href="pegawai.php?edit=<?= $data['idPrimary'] ?>">
+                Edit
+                </a>
+
+                <a class="btn-hapus"
+                href="pegawai.php?hapus=<?= $data['idPrimary'] ?>"
+                onclick="return confirm('Yakin ingin menghapus data ini?')">
+                Hapus
+                </a>
+
+            </td>
+
+        </tr>
+
+        <?php } ?>
+
+    </table>
 
 </div>
 

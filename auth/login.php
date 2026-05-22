@@ -1,92 +1,107 @@
+<?php
+session_start();
+include '../config/koneksi.php';
+
+if(isset($_POST['login'])){
+
+$username = $_POST['username'];
+$password = md5($_POST['password']);
+
+$data = mysqli_query($conn,"
+SELECT * FROM users
+WHERE username='$username'
+AND password='$password'
+");
+
+$cek = mysqli_num_rows($data);
+
+if($cek > 0){
+
+$user = mysqli_fetch_assoc($data);
+
+$_SESSION['login'] = true;
+$_SESSION['nama'] = $user['nama'];
+$_SESSION['role'] = $user['role'];
+
+header('Location: ../dashboard/index.php');
+
+}else{
+
+echo "
+<script>
+alert('Login gagal');
+</script>
+";
+
+}
+}
+?>
+
 <!DOCTYPE html>
-<html lang="id">
+<html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Login - Farm App</title>
+<title>Login</title>
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
 
 <style>
-body {
-  font-family: 'Inter', sans-serif;
-  background: linear-gradient(135deg, #198754, #20c997);
-  height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+body{
+background: linear-gradient(135deg,#198754,#20c997);
+height:100vh;
 }
 
-/* CARD */
-.login-card {
-  width: 100%;
-  max-width: 400px;
-  border-radius: 15px;
-  padding: 30px;
-  background: white;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-}
-
-/* INPUT */
-.form-control {
-  border-radius: 10px;
-  padding: 10px;
-}
-
-/* BUTTON */
-.btn-success {
-  border-radius: 10px;
-  padding: 10px;
-}
-
-/* ICON */
-.input-group-text {
-  border-radius: 10px 0 0 10px;
+.card{
+border:none;
+border-radius:20px;
 }
 </style>
 
 </head>
-
 <body>
 
-<div class="login-card">
+<div class="container h-100">
 
-<h3 class="text-center fw-bold text-success mb-4">
-🐔 Farm App
+<div class="row h-100 justify-content-center align-items-center">
+
+<div class="col-md-4">
+
+<div class="card shadow p-4">
+
+<h3 class="text-center mb-4">
+🐔 Farm Management
 </h3>
 
-<form method="POST" action="proses_login.php">
+<form method="POST">
 
-<!-- USERNAME -->
 <div class="mb-3">
-<div class="input-group">
-<span class="input-group-text"><i class="bi bi-person"></i></span>
-<input name="username" class="form-control" placeholder="Username" required>
-</div>
+<label>Username</label>
+<input type="text" name="username"
+class="form-control" required>
 </div>
 
-<!-- PASSWORD -->
 <div class="mb-3">
-<div class="input-group">
-<span class="input-group-text"><i class="bi bi-lock"></i></span>
-<input type="password" name="password" class="form-control" placeholder="Password" required>
-</div>
+<label>Password</label>
+<input type="password" name="password"
+class="form-control" required>
 </div>
 
-<!-- BUTTON -->
-<button class="btn btn-success w-100">
-<i class="bi bi-box-arrow-in-right"></i> Login
+<button name="login"
+class="btn btn-success w-100">
+Login
 </button>
+
+<a href="register.php"
+class="btn btn-outline-success w-100 mt-2">
+Register
+</a>
 
 </form>
 
-<!-- REGISTER -->
-<p class="text-center mt-3">
-Belum punya akun? 
-<a href="register.php" class="text-success fw-bold">Daftar</a>
-</p>
+</div>
+
+</div>
+
+</div>
 
 </div>
 
